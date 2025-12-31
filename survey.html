@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Creepy AI Survey</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    color: white;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    transition: background 1s, color 1s;
+}
+
+#container {
+    text-align: center;
+    width: 80%;
+    max-width: 600px;
+}
+
+#question {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+    min-height: 70px;
+}
+
+#ai-response {
+    font-size: 1.2em;
+    margin-top: 10px;
+    min-height: 50px;
+    color: #ccc;
+}
+
+input {
+    padding: 10px;
+    width: 80%;
+    background: black;
+    color: white;
+    border: 1px solid white;
+    font-family: monospace;
+    font-size: 1em;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: black;
+    color: white;
+    border: 1px solid white;
+    font-family: monospace;
+    cursor: pointer;
+}
+
+button:hover {
+    background: white;
+    color: black;
+}
+
+.fade {
+    animation: fadeIn 1s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div id="container" class="fade">
+    <div id="question">
+        Hello… I want to know more about you. What is your name?
+    </div>
+    <input id="answer" autocomplete="off" placeholder="Type your name">
+    <br>
+    <button onclick="nextQuestion()">Continue</button>
+    <div id="ai-response"></div>
+</div>
+
+<script>
+let index = 0;
+let playerName = "";
+const questions = [
+    // After name is collected, AI asks
+    "Nice to meet you, {name}. Do you feel safe in your room right now? (Yes/No)",
+    "{name}, do you ever feel like someone is watching you when you're alone? (Yes/No)",
+    "Do you sometimes hear things that others don't notice? (Yes/No)",
+    "Have you ever felt something touch you when no one is there? (Yes/No)",
+    "Do you trust the people around you, {name}? (Yes/No)",
+    "Do you think your home could be haunted? (Yes/No)",
+    "Do you check your locks more than once at night? (Yes/No)",
+    "If the lights went out, would you be scared? (Yes/No)",
+    "{name}, have you ever felt truly alone even when others are nearby? (Yes/No)",
+    "Do you believe this world is real, or could it be… something else? (Yes/No)",
+    "Do you want to continue answering my questions? (Yes/No)",
+    "Good. I need just a few more answers.",
+    "Do you hear whispers when no one is speaking? (Yes/No)",
+    "Sometimes I watch you, {name}. Do you notice? (Yes/No)",
+    "Almost done… Are you afraid yet? (Yes/No)",
+];
+
+function nextQuestion() {
+    const container = document.getElementById("container");
+    const questionEl = document.getElementById("question");
+    const input = document.getElementById("answer");
+    const aiResponse = document.getElementById("ai-response");
+
+    const userAnswer = input.value.trim();
+    if (userAnswer === "" && index > 0) return; // force answer after name
+
+    if (index === 0) {
+        // collect name
+        playerName = userAnswer || "Stranger";
+        aiResponse.innerText = `Hmm… ${playerName}, that's a curious name.`;
+        input.value = "";
+        input.placeholder = "Yes / No";
+        index++;
+        setTimeout(() => showQuestion(), 1500);
+    } else if (index <= questions.length) {
+        aiResponse.innerText = "";
+        input.value = "";
+        showQuestion();
+    } else {
+        endSurvey();
+    }
+}
+
+function showQuestion() {
+    const questionEl = document.getElementById("question");
+    const input = document.getElementById("answer");
+    const aiResponse = document.getElementById("ai-response");
+
+    if (index < questions.length) {
+        // Replace {name} with actual name
+        let q = questions[index].replace(/{name}/g, playerName);
+        typeWriter(q, questionEl, 0);
+        index++;
+    } else {
+        endSurvey();
+    }
+}
+
+// Typing effect
+function typeWriter(text, element, i) {
+    if (i < text.length) {
+        element.innerHTML = text.substring(0, i+1) + "|";
+        setTimeout(() => typeWriter(text, element, i+1), 40);
+    } else {
+        element.innerHTML = text;
+    }
+}
+
+function endSurvey() {
+    const container = document.getElementById("container");
+    container.innerHTML = `
+        <div id="question" class="fade" style="font-size:1.4em;">
+            This world is a simulation made by me.<br><br>
+            You cannot escape this simulation.<br><br>
+            You will be free shortly.
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
+
